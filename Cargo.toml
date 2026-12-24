@@ -1,0 +1,31 @@
+[package]
+name = "hf-raytracers"
+version = "0.1.0"
+edition = "2021"
+description = "Offline terrestrial HF ray tracing, propagation rasters and link fitting"
+
+[features]
+default = []
+gpu = ["cubecl", "wgpu"]
+cubecl = ["dep:cubecl","dep:kernel-gen","dep:wgpu","dep:bytemuck","dep:pollster"]
+wgpu = ["dep:kernel-gen","dep:wgpu","dep:pollster","dep:bytemuck"]
+
+[dependencies]
+kernel-gen = {path = "kernel-gen", optional=true}
+cubecl = { version = "=0.11.4", optional = true, default-features = false, features = ["std","wgpu"] }
+wgpu = { version = "30.0.2", optional = true, default-features = false, features = ["std","wgsl","metal","vulkan","dx12"] }
+pollster = { version = "0.4", optional = true }
+bytemuck = { version = "1", optional = true }
+rayon = "1.12"
+sysinfo = { version = "0.39", default-features = false, features = ["system"] }
+num-complex = "0.4"
+libm = "0.2"
+wide = "1.8"
+
+[profile.dev]
+opt-level = 1
+debug = 0
+incremental = false
+[profile.release]
+debug = 0
+incremental = false
