@@ -9,6 +9,8 @@ fn all_provider_and_geometry_combinations() {
         Provider::Iri2026,
         Provider::NeQuick2,
         Provider::Sami3,
+        Provider::IconSami3,
+        Provider::Gis,
         Provider::Nedm,
         Provider::Smi,
         Provider::WamIpe,

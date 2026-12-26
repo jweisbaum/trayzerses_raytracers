@@ -16,6 +16,10 @@ pub enum Provider {
     Glotec,
     Ionosonde,
     Other,
+    /// Global Ionospheric Specification (TROPS Level 3).
+    Gis,
+    /// ICON Level 4.4 SAMI3 geographic grid (I-2).
+    IconSami3,
 }
 #[derive(Clone, Debug)]
 pub struct Source {

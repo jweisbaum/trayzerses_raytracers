@@ -124,17 +124,17 @@ fn main() -> Result<(), Error> {
 
 Every method reads the same `Medium`. A custom medium supplies electron density in electrons/m³ at an Earth-centered point in km. The optional vector field is in tesla and the collision rate in s⁻¹. Only declare `stratified()` for a genuinely radial density and collision field. The built-in defaults use a synthetic tilted dipole, uniform land and a simple frequency and angle dependent loss. Replace them for forecasts.
 
-The host can evaluate its existing models once with `Volume::prepare`, or pass one radial column with `Volume::column`. Use the [combined data example](tests/composite.rs) for a complete call with a global volume, peak corrections, main field, disturbance, cached soil and moisture. [Reference columns](tests/reference_columns.rs) shows profile conversions.
+The host can evaluate its existing models once with `Volume::prepare`, import a [native archive grid](#archived-density-grids) with `Volume::prepare_native`, or pass one radial column with `Volume::column`. Use the [combined data example](tests/composite.rs) for a complete call with a global volume, peak corrections, main field, disturbance, cached soil and moisture. [Reference columns](tests/reference_columns.rs) shows profile conversions.
 
 1. Freeze the epoch. Label every `Source` with its provider, actual configuration or revision, and UTC Unix seconds. Call `require_fresh` with the job epoch and an appropriate maximum age for each feed. The caller selects the time and resolves the app's active model settings.
-2. Use strictly increasing heights in km from 0 to the desired model ceiling. Choose `(1, 1)` for one radial column or `(latitude_count, longitude_count)` with both poles and periodic longitude starting at −180° without a duplicated meridian. `prepare` passes coordinates to the sampler and parallelizes the columns. The grid is capped at 67,108,864 density samples.
+2. Use strictly increasing heights in km from 0 to the desired model ceiling. For `Volume::prepare`, choose `(1, 1)` for one radial column or `(latitude_count, longitude_count)` with both poles and periodic longitude starting at −180° without a duplicated meridian. `prepare` passes coordinates to the sampler and parallelizes the columns. The grid is capped at 67,108,864 density samples.
 3. Supply every density value and select `DensityUnit::PerM3` or `PerCm3`. Explicitly resolve gaps, including the region below a model's minimum altitude. Missing or invalid densities fail preparation. Profile warping applies selected layer constraints to the supplied background. Check residuals and vertical resolution, especially for thin Es layers.
 4. Use `Environment::builder(&volume)` for optional overlays, then pass the resulting snapshot to `Engine::new`. The engine never needs the app's model internals.
 
 | Input | Boundary in this library |
 |---|---|
 | IRI-2026, NeQuick 2, E-CHAIM | Supply evaluated profiles in declared units. Interoperability tests read existing app reference rows. |
-| SAMI3 | Sample the attached solution in geographic coordinates. Use `PerCm3` for the Rust sampler's electron sum. Supply an explicit background for missing coverage. |
+| Locally generated SAMI3 | Use `Provider::Sami3` and sample the attached solution in geographic coordinates. Use `PerCm3` for the Rust sampler's electron sum. Supply an explicit background for missing coverage. |
 | WAM-IPE | Use density columns where available. Peak maps and layer edges can constrain a named profile. The test uses a recorded ipe05 sample. |
 | NEDM | Use profiles or available `hmF2`, `NmE` and `foE` constraints. The E peak uses the app's 110 km convention. |
 | SMI | Accept versioned profiles or active `fof2_user` and `hmf2_user` anchors over a supplied background. A saved selector alone provides no plasma. |
@@ -142,6 +142,20 @@ The host can evaluate its existing models once with `Volume::prepare`, or pass o
 | Magnetic and space weather data | `field` and `perturbation` accept local north/east/down vectors in nT or gauss. D and I use the vector in propagation. `context` retains scalar indices such as Dst for provenance. |
 
 The shared bindings take host outputs. This package does not run IRI, SAMI3 or SMI, parse every app configuration or fetch a feed. `Anchors::bind` recognizes a subset of the app's output keys and returns `false` for unbound or unavailable values. For `nmf2` and `nme`, app display units are 10¹¹ m⁻³ and GloTEC input is raw m⁻³. For already converted densities set `Peak.nm` directly. Preserve provider identities in `Volume::prepare` when combining sources.
+
+### Archived density grids
+
+[Trayzers](https://github.com/jweisbaum/trayzers/blob/main/src/raytraces/medium/native.rs) decodes each download and passes the selected grid to `Volume::prepare_native` in **electrons/m³** (`DensityUnit::PerM3`). The provider identifies the source. The unit argument controls conversion.
+
+| Archive | Provider | How Trayzers obtains electron density |
+|---|---|---|
+| GIS | `Provider::Gis` | Multiply TROPS Level 3 `Ne` by 10¹¹. Keep all 51 heights, including the sea-level sample. |
+| WAM-IPE Archive | `Provider::WamIpe` | Sum the seven ipe10 ion densities in m⁻³ at each native height. Live and archived WAM-IPE share this provider. |
+| ICON SAMI3 | `Provider::IconSami3` | Read the selected hour of the Level 4.4 geographic I-2 grid and multiply `dene_2` in cm⁻³ by 10⁶ once. Keep all 100 heights. |
+
+Pass the product label and valid UTC timestamp in `Source`. Supply the original latitude origin and spacing, the first longitude and one full period of columns without a duplicate meridian. The sampler fills a vertical profile by row and column index. For grids starting above ground, Trayzers prepends two zero-density levels at sea level and just below the first measured height.
+
+The [archive grid tests](tests/archive_grids.rs) use synthetic densities. The [Trayzers verification guide](https://github.com/jweisbaum/trayzers/blob/main/tests/ARCHIVE_GRIDS.md) covers replaying original files.
 
 ## Antennas, ground and losses
 
@@ -202,6 +216,6 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo fmt --all -- --check
 ```
 
-Run `cargo test --locked --lib` for the solver unit tests or `cargo test --locked --all-targets` to include integration tests and compile the examples. The provider matrix checks all 16 methods with six density providers and three geometries. Method notes linked above identify reference versions, physical assumptions and reproducible comparisons. Historical standalone benchmarks and external test fixtures for A–K predate the addition of L–P.
+Run `cargo test --locked --lib` for the solver unit tests or `cargo test --locked --all-targets` to include integration tests and compile the examples. The provider matrix checks all 16 methods with eight density providers and three geometries. Method notes linked above identify reference versions, physical assumptions and reproducible comparisons. Historical standalone benchmarks and external test fixtures for A–K predate the addition of L–P.
 
 The measurements in this package were made on Intel macOS. Cross-platform CI and real-world validation against held-out reports remain outstanding. Treat performance examples as reproducible cases. Use observed data and independently estimated receiver noise before interpreting absolute signal levels. Low-frequency work below 1.8 MHz is experimental. The library does not model ground wave, tropospheric propagation, scatter, coupled full-wave behavior, automatic ionogram inversion or historical data acquisition.
