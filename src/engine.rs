@@ -7,7 +7,9 @@ use std::sync::{
     Arc,
 };
 
+mod external;
 mod group;
+pub use external::*;
 pub use group::{Ensemble, FrequencyBatch};
 
 /// A single frequency, solver and immutable environment. Reuse this engine
@@ -136,6 +138,9 @@ struct Node {
 impl<'a> Engine<'a> {
     pub fn new(env: &'a dyn Medium, settings: Settings) -> Result<Self, Error> {
         settings.validate()?;
+        if matches!(settings.method, Method::External(..)) && env.external().is_none() {
+            return Err(Error::Missing("external solver"));
+        }
         if !env.top_km().is_finite() || env.top_km() <= 0. {
             return Err(Error::Invalid("model ceiling"));
         }
@@ -251,6 +256,9 @@ impl<'a> Engine<'a> {
         s: &Settings,
     ) -> Result<Vec<Trace>, Error> {
         ctl.report(Stage::Trace, 0, launches.len());
+        if matches!(s.method, Method::External(..)) {
+            return self.external_batch(station, launches, ctl, s, None);
+        }
         #[cfg(any(feature = "cubecl", feature = "wgpu"))]
         if let Some(rows) = self.device_batch(station, launches, ctl, s) {
             return Ok(rows);
@@ -273,6 +281,18 @@ impl<'a> Engine<'a> {
         ctl: &Control,
         s: &Settings,
     ) -> Vec<Trace> {
+        if matches!(s.method, Method::External(..)) {
+            // A failed pilot must still occupy its original launch slot.
+            // The provider retains the diagnostic for the job owner.
+            return self
+                .external_batch(station, launches, ctl, s, None)
+                .unwrap_or_else(|_| {
+                    launches
+                        .iter()
+                        .map(|&l| self.failed_external(station, l, ctl, s))
+                        .collect()
+                });
+        }
         let n = AtomicUsize::new(0);
         let directions = launch_directions(station.at, launches);
         launches
@@ -305,6 +325,13 @@ impl<'a> Engine<'a> {
         branch: Option<&[Mode]>,
     ) -> Trace {
         let direction = station.at.direction(l.az_deg, l.el_deg);
+        if matches!(s.method, Method::External(..)) {
+            return self
+                .external_batch(station, &[l], ctl, s, branch)
+                .ok()
+                .and_then(|mut t| t.pop())
+                .unwrap_or_else(|| self.failed_external(station, l, ctl, s));
+        }
         self.propagate(
             Flight::new(self, station, l, s, branch, direction),
             ctl,

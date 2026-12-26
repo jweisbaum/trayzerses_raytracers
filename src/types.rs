@@ -40,6 +40,9 @@ pub enum Method {
     O,
     /// PyRayHF spherical gradient solver with a spatial extension.
     P,
+    /// Local solver registration key and whether it traces both O and X.
+    /// Excluded from ALL so built-in ensembles never execute external code.
+    External(u64, bool),
 }
 impl Method {
     pub const ALL: [Self; 16] = [
@@ -65,7 +68,14 @@ impl Method {
     pub fn splits_modes(self, geometry: Geometry) -> bool {
         matches!(
             self,
-            Self::D | Self::I | Self::L | Self::M | Self::N | Self::O | Self::P
+            Self::External(_, true)
+                | Self::D
+                | Self::I
+                | Self::L
+                | Self::M
+                | Self::N
+                | Self::O
+                | Self::P
         ) || (self == Self::K && geometry == Geometry::Volume)
     }
 
@@ -119,7 +129,9 @@ pub enum Error {
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         if matches!(self, Self::GpuRequired) {
-            return f.write_str("Force GPU could not run this calculation on the GPU. CPU fallback is disabled.");
+            return f.write_str(
+                "Force GPU could not run this calculation on the GPU. CPU fallback is disabled.",
+            );
         }
         write!(f, "{self:?}")
     }

@@ -130,7 +130,10 @@ pub(crate) fn symmetric(c: &Context<'_>, x: Vec3, d: Vec3) -> ResultLeg {
     let r = if (r - EARTH).abs() < 1e-8 { EARTH } else { r };
     let key = [
         c.env as *const dyn Medium as *const () as usize as u64,
-        c.settings.method as u64,
+        Method::ALL
+            .iter()
+            .position(|m| *m == c.settings.method)
+            .unwrap() as u64,
         c.settings.geometry as u64,
         c.settings.mhz.to_bits(),
         c.settings.step_km.to_bits(),

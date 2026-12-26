@@ -59,7 +59,7 @@ repository root, point `AU_RAY_DEMO` at the extracted directory.
 
 ```sh
 AU_RAY_DEMO=/path/to/au-ray-demo cargo test --release \
-  --manifest-path vendor/hf-raytracers/Cargo.toml --lib auray:: \
+  --lib auray:: \
   -- --ignored --nocapture
 ```
 

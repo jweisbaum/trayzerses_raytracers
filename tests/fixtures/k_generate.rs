@@ -1,5 +1,6 @@
 //! Optional source for the one-hop reference values in ../k_reference.rs.
-//! From the library root with the dashboard as a sibling, run
+//! Regeneration requires the original independent Rust port. Link its
+//! src/pharlap directory as tests/fixtures/pharlap, then run from the crate root.
 //!
 //!     rustc --edition=2021 -O tests/fixtures/k_generate.rs -o target/k_generate
 //!     target/k_generate
@@ -7,7 +8,7 @@
 //! Deliberately independent of the hf-raytracers crate. The fixture uses
 //! the existing Rust dashboard port of PHaRLAP 4.7.4 only.
 #[rustfmt::skip]
-#[path = "../../../azimuth_dashboard/src/pharlap/mod.rs"]
+#[path = "pharlap/mod.rs"]
 mod pharlap;
 use pharlap::{
     raytrace2d::{field, raytrace_2d_ray, Iono2d},

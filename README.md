@@ -18,6 +18,18 @@ cargo doc --locked --no-deps --open
 
 Once the dependencies are cached, add `--offline` to Cargo commands before any `--` separator. The [propagation example](examples/propagation.rs) writes two SVGs and two CSVs to the selected directory. It then fits a synthetic WSPR-like report and prints the competing arrivals. The [benchmark](examples/benchmark.rs) runs the complete forward comparison when called without arguments.
 
+## External raytracers
+
+The [Trayzers app](https://github.com/jweisbaum/trayzers) uses this crate
+from a sibling checkout named `trayzerses_raytracers`. For a caller-supplied
+solver, implement [`ExternalSolver`](src/engine/external.rs), return it from
+`Medium::external`, and select `Method::External(key, both_modes)`. The key
+identifies the registration and the flag enables both O and X propagation.
+The solver receives batched launches and returns one leg per launch in
+order. The engine handles ground reflections, further hops and scoring.
+`Method::ALL` includes only the sixteen built-in methods. Trayzers provides
+the [Python adapter](https://github.com/jweisbaum/trayzers/blob/main/docs/python-raytracers.md).
+
 ## Acceleration
 
 All sixteen methods use the optimized CPU implementation by default. To try the GPU, build with `--features gpu` and set `.with_acceleration(Backend::Auto)` on an engine. Auto tries CubeCL, then direct wgpu, then the CPU. Use `Backend::Gpu` to require GPU acceleration or `Backend::Cpu` to keep calculations on the CPU. The [acceleration guide](ACCELERATION.md) covers eligibility, accuracy, timing and fallback. Run `cargo run --release --locked --features gpu --example accelerated -- CDI 12` to compare hardware paths against the CPU on your machine.
@@ -182,7 +194,7 @@ The grid interpolates received levels over triangles of matching hop and mode hi
 
 ## Verification and boundaries
 
-The default tests are self-contained. The optional local reference suite reads existing app test data. With the original sibling directory present run
+The default tests are self-contained. The optional model-column tests read `../trayzers/tests/data`. Set `HF_DASHBOARD_DATA` to use a different data directory.
 
 ```sh
 cargo test --release --locked -- --include-ignored

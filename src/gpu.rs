@@ -212,7 +212,13 @@ impl Engine<'_> {
     /// Matching forward solvers also use device orbits for homing.
     /// Specialist methods retain their own integrators.
     pub fn with_acceleration(mut self, request: Backend) -> Self {
-        self.gpu.policy = request;
+        // The external provider negotiates its own device policy. Never send
+        // its launches through a built-in GPU pilot, retry or orbit kernel.
+        self.gpu.policy = if matches!(self.settings.method, crate::Method::External(..)) {
+            Backend::Cpu
+        } else {
+            request
+        };
         self
     }
     /// Minimum number of independent jobs in a GPU dispatch (default 1).
@@ -320,12 +326,35 @@ impl Device {
     }
     #[cfg(any(feature = "cubecl", feature = "wgpu"))]
     pub(crate) fn field(&self, e: &Engine<'_>) -> Option<&[f32]> {
-        match self.scene.get_or_init(|| {
-            let mut timer = Timer::start();
-            let result = scene::prepare(e);
-            timer.mark("pack_scene_including_field");
-            result
-        }) {
+        let packed = self.scene.get().or_else(|| {
+            // Packing itself uses parallel iterators. A producer waiting at a
+            // Rayon join can steal another frequency that blocks on this very
+            // OnceLock. Keep the packing work off the producers' queue and
+            // publish the result before allowing the caller to steal work.
+            static PACKERS: std::sync::OnceLock<Result<rayon::ThreadPool, String>> =
+                std::sync::OnceLock::new();
+            let pool = PACKERS.get_or_init(|| {
+                rayon::ThreadPoolBuilder::new()
+                    .thread_name(|i| format!("ray-grid-{i}"))
+                    .build()
+                    .map_err(|err| err.to_string())
+            });
+            let pool = pool.as_ref().map_err(|err| self.issue(err.clone())).ok()?;
+            Some(pool.in_place_scope(|scope| {
+                self.scene.get_or_init(|| {
+                    let (tx, rx) = std::sync::mpsc::channel();
+                    scope.spawn(move |_| {
+                        let mut timer = Timer::start();
+                        let result = scene::prepare(e);
+                        timer.mark("pack_scene_including_field");
+                        let _ = tx.send(result);
+                    });
+                    rx.recv()
+                        .unwrap_or_else(|_| Err("GPU grid worker stopped".into()))
+                })
+            }))
+        })?;
+        match packed {
             Ok(grid) if grid.step(e.settings.mhz) >= 0.01 => Some(&grid.words),
             Ok(_) => {
                 self.issue("native layer needs a sub-10 m GPU step".into());

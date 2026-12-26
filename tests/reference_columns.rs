@@ -1,8 +1,8 @@
 //! Optional interoperability tests for already-computed model columns.
-//! HF_DASHBOARD_DATA=/path/to/azimuth_dashboard/tests/data cargo test --test reference_columns -- --ignored
+//! HF_DASHBOARD_DATA=/path/to/trayzers/tests/data cargo test --test reference_columns -- --ignored
 //! The input profiles are sparse model samples, not measurements of radio links.
 //! The checks exercise units, interpolation, provenance, refraction and escape.
-//! They require neither the dashboard binary nor the original Fortran/C codes.
+//! They require neither the Trayzers binary nor the original Fortran/C codes.
 
 use hf_raytracers::*;
 use std::path::PathBuf;
@@ -11,7 +11,7 @@ fn data(name: &str) -> String {
     let root = std::env::var_os("HF_DASHBOARD_DATA")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../azimuth_dashboard/tests/data")
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../trayzers/tests/data")
         });
     let path = root.join(name);
     std::fs::read_to_string(&path)

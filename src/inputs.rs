@@ -1,8 +1,8 @@
 use crate::*;
 mod sampling;
 mod section;
-pub use section::{section_blend, SectionStencil};
 use rayon::prelude::*;
+pub use section::{section_blend, SectionStencil};
 use std::sync::atomic::{AtomicUsize, Ordering};
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Provider {

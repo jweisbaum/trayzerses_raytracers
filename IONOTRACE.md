@@ -60,8 +60,8 @@ unresolved integration error can terminate a ray with a numerical failure.
 
 ## Reference checks
 
-Run `cargo test --manifest-path vendor/hf-raytracers/Cargo.toml ionotrace`
-from the Trayzers project root. [reference_landings](src/ionotrace/tests.rs)
+Run `cargo test ionotrace`
+from the raytracer repository root. [reference_landings](src/ionotrace/tests.rs)
 compares range, peak altitude, group range and phase length within one
 metre for five cases. The stored values came from the 0.5.7 numerical core
 compiled separately without its logging, serialization and builder macros.

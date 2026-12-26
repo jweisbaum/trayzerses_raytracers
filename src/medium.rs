@@ -41,6 +41,10 @@ pub fn dipole(p: Vec3) -> Vec3 {
 }
 /// One immutable snapshot. Missing densities are NaN, never zero-filled plasma.
 pub trait Medium: Send + Sync {
+    /// One external propagator bound to this immutable run, if requested.
+    fn external(&self) -> Option<&dyn ExternalSolver> {
+        None
+    }
     fn ne(&self, p: Vec3) -> f64;
     /// Only return a native field when it exactly describes this medium's
     /// density and the medium uses per-leg empirical absorption.
@@ -94,6 +98,9 @@ pub trait Medium: Send + Sync {
     /// Return true only if density and collision frequency are both radial.
     fn stratified(&self) -> bool {
         false
+    }
+    fn ground_sample(&self, at: Geo) -> (Soil, &'static str) {
+        (self.ground(at), "Unknown")
     }
     fn ground(&self, _at: Geo) -> Soil {
         Soil::LAND

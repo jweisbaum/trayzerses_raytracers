@@ -137,7 +137,13 @@ impl<'a> FrequencyBatch<'a> {
         ctl.report(Stage::Trace, 0, total);
         let nested = ctl.quiet();
         #[cfg(any(feature = "wgpu", feature = "cubecl"))]
-        let resolved = (self.backend != Backend::Cpu).then(|| {
+        // Route mixed/native and external jobs through each engine's batch
+        // dispatcher. Only the native engines participate in GPU waves.
+        let resolved = (self.backend != Backend::Cpu
+            && jobs
+                .iter()
+                .all(|(e, _, _)| !matches!(e.settings.method, Method::External(..))))
+        .then(|| {
             let wave = crate::gpu::batch::Wave::default();
             let wave = &wave;
             let ctl = &nested;

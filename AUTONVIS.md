@@ -60,8 +60,8 @@ low-density side, the ordinary branch has `n² = 1 − X/(1 − iZ)`.
 
 ## Reference checks
 
-Run `cargo test --manifest-path vendor/hf-raytracers/Cargo.toml autonvis`
-from the Trayzers project root. The tests compare both branches against an
+Run `cargo test autonvis`
+from the raytracer repository root. The tests compare both branches against an
 independent complex-number calculation with the corrected units and
 branch labels. They use 10 MHz, 50 μT, an angle of 60°, `X = 0.36` and
 `Z = 0` or `0.01`. The reference expression is
