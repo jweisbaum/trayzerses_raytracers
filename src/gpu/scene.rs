@@ -69,7 +69,7 @@ fn append_grid(
     let norm = if factor {
         1.
     } else if scene[13] != 0. {
-        mhz * mhz / crate::pharlap::KX
+        mhz * mhz / crate::pharlap_like::KX
     } else {
         1.24e10 * mhz * mhz
     };
@@ -189,7 +189,7 @@ fn append_section(
     scene.extend([up.0, up.1, up.2, along.0, along.1, along.2].map(|x| x as f32));
     scene.resize(size, 0.);
     let norm = if scene[13] == 1. {
-        mhz * mhz / crate::pharlap::KX
+        mhz * mhz / crate::pharlap_like::KX
     } else {
         1.24e10 * mhz * mhz
     };
@@ -245,7 +245,7 @@ fn append_magnetic(scene: &mut Vec<f32>, e: &Engine<'_>) -> Result<(), String> {
         .filter(|&n| n <= MAX_WORDS.saturating_sub(start + 7))
         .ok_or("density and magnetic fields exceed 192 MiB")?;
     let factor = if e.settings.method == Method::K {
-        crate::pharlap::KY
+        crate::pharlap_like::KY
     } else {
         27_992.492_47
     } / scene[4] as f64;
@@ -289,7 +289,7 @@ impl Packed {
     pub(crate) fn step(&self, mhz: f64) -> f32 {
         let threshold = 0.02
             * if self.words[13] != 0. {
-                mhz * mhz / crate::pharlap::KX
+                mhz * mhz / crate::pharlap_like::KX
             } else {
                 1.24e10 * mhz * mhz
             };
@@ -355,7 +355,7 @@ pub(super) fn prepare(e: &Engine<'_>) -> Result<Packed, String> {
         } else {
             1.
         };
-        scene[14] = (crate::pharlap::KY * 3.1e-5) as f32;
+        scene[14] = (crate::pharlap_like::KY * 3.1e-5) as f32;
     }
     match source {
         DensitySource::Grid(grid) => append_grid(&mut scene, grid, mhz, false, &mut thin)?,
@@ -377,7 +377,7 @@ pub(super) fn prepare(e: &Engine<'_>) -> Result<Packed, String> {
         }
         DensitySource::Chapman(c) => {
             let norm = if s.method == Method::K {
-                1.24e10 * crate::pharlap::KX
+                1.24e10 * crate::pharlap_like::KX
             } else {
                 1.
             };

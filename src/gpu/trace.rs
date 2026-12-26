@@ -394,7 +394,7 @@ kernels! { [
                 let mut err = pp - q;
                 let mut phase_rate = q;
                 if coleman {
-                    // PHaRLAP section ray. Q and the local index determine
+                    // PHaRLAP-like section ray. Q and the local index determine
                     // the horizontal momentum. Use r*b at constant profile.
                     let qm = radial_p + (half * radial_a - q_comp);
                     let b2 = q.max(0.0f32) - qm * qm;

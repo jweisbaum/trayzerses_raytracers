@@ -18,7 +18,7 @@ The table covers forward surveys. See [Homing and batch links](HOMING.md) for re
 | H · averaged | Keep column samples across Newton iterations, evaluate transverse derivatives at convergence | Vertical action, local column solves and transverse bending |
 | I · polarized | Use D optimizations and share prior legs across reflection branches | O and X forward preview, CPU polarization and branching |
 | J · diffraction | Reuse fold brackets and probe values, omit coordinate arrays on intermediate solves | Share pilot fans and batch launch corrections before CPU verification |
-| [K · PHaRLAP](K.md) | Reuse radial sections and differentiate native grid stencils in one pass | Scalar sections, O/X or scalar volumes, optional plotted samples and adaptive refinement |
+| [K · PHaRLAP-like](K.md) | Reuse radial sections and differentiate native grid stencils in one pass | Scalar sections, O/X or scalar volumes, optional plotted samples and adaptive refinement |
 | L–P | Parallel independent launches and shared atmospheric inputs | Dedicated magnetic kernels for discovery, forward surveys and final paths |
 
 Every method can use `Engine::readings` on a batch of one-watt transfer levels in dBm. This includes levels from the endpoint methods F and J. All forward methods can rescore a deposited raster. Radio scoring is a separate operation. A normal map call uses the CPU to accumulate and score the contributions in each pixel.

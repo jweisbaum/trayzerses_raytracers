@@ -106,7 +106,7 @@ fn compare(geometry: Geometry, magnetic: bool, scale: f64) {
             ];
             let delta: Row = std::array::from_fn(|k| values[k] - rows[i][k]);
             eprintln!(
-                "K {geometry:?} {mode:?} {}° scale {scale:.7} minus PHaRLAP {delta:.7?}",
+                "K (PHaRLAP-like) {geometry:?} {mode:?} {}° scale {scale:.7} minus PHaRLAP 4.7.4 reference {delta:.7?}",
                 trace.launch.el_deg
             );
             // The dashboard section routine reports a 0.00342 degree offset
@@ -133,7 +133,7 @@ fn compare(geometry: Geometry, magnetic: bool, scale: f64) {
     }
 }
 #[test]
-fn pharlap_sections_and_sweeps() {
+fn pharlap_like_sections_and_sweeps() {
     for geometry in [Geometry::Section, Geometry::Sweep] {
         // An equatorial eastbound section has WGS84 radius 6378.137 km.
         // Under uniform rescaling of every radius, angles stay unchanged
@@ -144,7 +144,7 @@ fn pharlap_sections_and_sweeps() {
     }
 }
 #[test]
-fn pharlap_zero_field_and_magnetoionic_volume() {
+fn pharlap_like_zero_field_and_magnetoionic_volume() {
     for magnetic in [false, true] {
         for scale in [1., 6378.137 / EARTH] {
             compare(Geometry::Volume, magnetic, scale);

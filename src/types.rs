@@ -28,7 +28,7 @@ pub enum Method {
     I,
     /// Uniform Airy field at a paired fold. Use Engine::diffraction.
     J,
-    /// PHaRLAP-derived Coleman sections and 3D Haselgrove rays.
+    /// PHaRLAP-like tracing with Coleman sections and 3D Haselgrove rays.
     K,
     /// AU-Ray magnetoionic ray with dominant-mode reflection.
     L,

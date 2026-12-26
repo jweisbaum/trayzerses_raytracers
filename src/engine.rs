@@ -157,8 +157,8 @@ impl<'a> Engine<'a> {
             tables: Tables::default(),
         })
     }
-    /// Restrict a K volume to one PHaRLAP wave mode. Default K volumes
-    /// split the available power over O and X when a field is present.
+    /// Restrict a PHaRLAP-like volume (method K) to one wave mode. By default,
+    /// K splits the available power over O and X when a field is present.
     /// A single selected mode receives all the launch power. Scalar
     /// explicitly suppresses the field. A new mode starts a fresh engine.
     pub fn with_k_mode(mut self, mode: Mode) -> Result<Self, Error> {

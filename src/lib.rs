@@ -16,13 +16,13 @@ mod index_ray;
 mod ionort;
 mod ionotrace;
 mod numerical;
-mod pharlap;
+mod pharlap_like;
 mod pyrayhf;
 pub mod special;
 pub(crate) fn leg(ctx: &Context<'_>, start: Vec3, direction: Vec3, mode: Mode) -> Leg {
     match ctx.settings.method {
         Method::A | Method::B | Method::G | Method::H => fast::leg(ctx, start, direction, mode),
-        Method::K => pharlap::leg(ctx, start, direction, mode),
+        Method::K => pharlap_like::leg(ctx, start, direction, mode),
         Method::L => auray::leg(ctx, start, direction, mode),
         Method::M => ionort::leg(ctx, start, direction, mode),
         Method::N => ionotrace::leg(ctx, start, direction, mode),

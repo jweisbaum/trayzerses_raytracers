@@ -1,5 +1,6 @@
-//! K adapts the project's PHaRLAP 4.7.4 Rust ray equations to spherical
-//! Earth, native provider samples, one-leg storage and shared reflection.
+//! Method K implements PHaRLAP-like ray tracing on a spherical Earth.
+//! It adapts the Rust port of PHaRLAP 4.7.4 to native provider samples,
+//! one-leg storage and shared reflection.
 //! The public interface uses km, MHz, electrons per cubic metre and tesla.
 use crate::*;
 mod section;

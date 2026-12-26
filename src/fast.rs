@@ -147,7 +147,7 @@ pub(crate) fn symmetric(c: &Context<'_>, x: Vec3, d: Vec3) -> ResultLeg {
         let y = Vec3(r, 0., 0.);
         let k = Vec3(s, b, 0.);
         if c.settings.method == Method::K {
-            Ok(crate::pharlap::canonical(c, y, k))
+            Ok(crate::pharlap_like::canonical(c, y, k))
         } else if c.settings.method == Method::A {
             shell::trace(c, y, k)
         } else {

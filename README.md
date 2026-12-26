@@ -54,7 +54,7 @@ Start with C for general maps. Use D for magnetic splitting and E to check focus
 | H | Adiabatic averaged propagation with transverse bending | `survey`, `map` | Smoothly varying layers, check sharp changes with C |
 | I | Magnetoionic trajectories with polarized Fresnel reflection and O→O, O→X, X→O and X→X histories | `survey`, `map` | Approximate polarization and finite branch budget |
 | J | Uniform Airy diffraction for an isolated pair, with spatial and passband averaging | `diffraction` | Local scalar fold, needs two verified rays, excludes cusps |
-| [K](K.md) | PHaRLAP-derived Coleman sections and Haselgrove 3D rays with Bogacki–Shampine 5(4) integration | `survey`, `map`, `connect`, `fit` | Spherical Earth, scalar sections, independent O and X modes in 3D |
+| [K](K.md) | PHaRLAP-like tracing with Coleman sections, Haselgrove 3D rays and Bogacki–Shampine 5(4) integration | `survey`, `map`, `connect`, `fit` | Spherical Earth, scalar sections, independent O and X modes in 3D |
 | [L · AU-Ray](AURAY.md) | Appleton–Hartree and Booker Hamiltonians with Cash–Karp integration | `survey`, `map`, `connect`, `fit` | Keeps the stronger reflected mode at each ground bounce |
 | [M · IONORT](IONORT.md) | RK4 startup and Adams predictor–corrector in group range | `survey`, `map`, `connect`, `fit` | Independent implementation of the propagation core |
 | [N · IonoTrace](IONOTRACE.md) | OT 75-76 equations with complex magnetoionic dispersion | `survey`, `map`, `connect`, `fit` | Collisional attenuation needs a collision profile |
