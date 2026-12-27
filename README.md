@@ -1,6 +1,8 @@
-# HF raytracers
 
-`hf-raytracers` is the cross-platform Rust library Trayzers uses for HF ionospheric raytracing. It models terrestrial skywave paths, builds signal maps and ranks amateur radio reception candidates. The sixteen methods A–P share one interface for stations, launch angles, frequencies, ground, terrain and receiver searches. It runs offline on the CPU with Rayon and takes an immutable atmosphere from the caller. GPU support is optional. The demo supplies its own synthetic atmosphere.
+
+# Trayzerses' Raytracers
+
+`trayzerses_raytracers` is the cross-platform Rust library Trayzers uses for HF ionospheric raytracing. It models terrestrial skywave paths, builds signal maps and ranks amateur radio reception candidates. The sixteen methods A–P share one interface for stations, launch angles, frequencies, ground, terrain and receiver searches. It runs offline on the CPU with Rayon and takes an immutable atmosphere from the caller. GPU support is optional. The demo supplies its own synthetic atmosphere. `trayzerses_raytracers` is not in general intended for use outside of Trayzers. Developers or researchers wishing to build and test their own raytracers that integrate with Trayzers should instead use [pytrayzers](https://github.com/jweisbaum/pytrayzers)`. 
 
 [Example SNR map](demo/snr.svg) · [Section plot](demo/section.svg) · [Map data](demo/coverage.csv) · [Ray coordinates](demo/section.csv) · [Acceleration guide and measurements](ACCELERATION.md) · [Earlier CPU timings](BENCHMARKS.md)
 
@@ -18,18 +20,6 @@ cargo doc --locked --no-deps --open
 
 Once the dependencies are cached, add `--offline` to Cargo commands before any `--` separator. The [propagation example](examples/propagation.rs) writes two SVGs and two CSVs to the selected directory. It then fits a synthetic WSPR-like report and prints the competing arrivals. The [benchmark](examples/benchmark.rs) runs the complete forward comparison when called without arguments.
 
-## External raytracers
-
-The [Trayzers app](https://github.com/jweisbaum/trayzers) uses this crate
-from a sibling checkout named `trayzerses_raytracers`. For a caller-supplied
-solver, implement [`ExternalSolver`](src/engine/external.rs), return it from
-`Medium::external`, and select `Method::External(key, both_modes)`. The key
-identifies the registration and the flag enables both O and X propagation.
-The solver receives batched launches and returns one leg per launch in
-order. The engine handles ground reflections, further hops and scoring.
-`Method::ALL` includes only the sixteen built-in methods. Trayzers provides
-the [Python adapter](https://github.com/jweisbaum/trayzers/blob/main/docs/python-raytracers.md).
-
 ## Acceleration
 
 All sixteen methods use the optimized CPU implementation by default. To try the GPU, build with `--features gpu` and set `.with_acceleration(Backend::Auto)` on an engine. Auto tries CubeCL, then direct wgpu, then the CPU. Use `Backend::Gpu` to require GPU acceleration or `Backend::Cpu` to keep calculations on the CPU. The [acceleration guide](ACCELERATION.md) covers eligibility, accuracy, timing and fallback. Run `cargo run --release --locked --features gpu --example accelerated -- CDI 12` to compare hardware paths against the CPU on your machine.
@@ -38,13 +28,7 @@ Use [`FrequencyBatch`](ACCELERATION.md#multiple-frequencies) to run surveys or r
 
 A–E, G–I and K–P support plotted and compact device surveys in all three geometries. E estimates spreading from neighboring rays. G uses C in a horizontally varying volume. [Homing](HOMING.md) describes which methods can also converge on the GPU and which use accelerated launch estimates. All methods can use `readings` on one-watt transfers. Use `score_raster` for power and receiver changes, and `survey_adaptive` for extra launch directions. These features preserve the source grid and height knots.
 
-## Choose a method
-
-Start with C for general maps. Use D for magnetic splitting and E to check focusing. For a difficult link, compare the ordinary launch search with F. Use J for a local skip edge once a high and low pair exists.
-
-The 2D notes apply to `Geometry::Section` (one vertical great-circle plane) and `Sweep` (independent sections at multiple bearings, or 2.5D). The 3D notes apply to `Geometry::Volume`, which allows out-of-plane bending in Earth-centered coordinates.
-
-The magnetic field column shows whether a nonzero field affects ray propagation through the ordinary (O) and extraordinary (X) modes. Each citation links to the method’s full set of [references](REFERENCES.md).
+## Method Comparison
 
 | Method | What it computes | 2D notes | 3D notes | Includes Magnetic Field | Main entry point | Limits | References |
 |---|---|---|---|---|---|---|---|
@@ -58,7 +42,7 @@ The magnetic field column shows whether a nonzero field affects ray propagation 
 | H | Adiabatic averaged propagation with transverse bending | Conserves radial action along the section | Adds sideways bending at each orbital phase | No | `survey`, `map` | Smoothly varying layers, check sharp changes with C | [Popov (2020)](REFERENCES.md#h--adiabatic-averaged-propagation) |
 | I | Magnetoionic trajectories with polarized Fresnel reflection and O→O, O→X, X→O and X→X histories | Keeps reflected branches in the section | Each reflected branch can follow a different bearing | Yes | `survey`, `map` | Approximate polarization and finite branch budget | [Fontell (2018, §4.7)](REFERENCES.md#i--polarized-branching-at-ground-reflections) |
 | J | Uniform Airy diffraction for an isolated pair, with spatial and passband averaging | Pairs rays adjacent in launch elevation | Pairs nearest launch directions and checks for a fold | No | `diffraction` | Local scalar fold, needs two verified rays, excludes cusps | [Ludwig (1966)](REFERENCES.md#j--uniform-airy-diffraction-at-a-fold) |
-| [K](K.md) | PHaRLAP-like tracing with Bogacki–Shampine 5(4) integration | Scalar Coleman equations | Haselgrove equations for separate O and X rays | 3D only | `survey`, `map`, `connect`, `fit` | Spherical Earth, no mode conversion | [Cervera & Harris (2014)](REFERENCES.md#k--pharlap-like) |
+| [K](K.md) | PHaRLAP-like tracing with Bogacki–Shampine 5(4) integration | Scalar Coleman equations | Haselgrove equations for separate O and X rays | 3D only | `survey`, `map`, `connect`, `fit` | Spherical Earth, no mode conversion | [Cervera & Harris (2014)](REFERENCES.md#k--pharlap-like) · [PyLAP](https://github.com/HamSCI/PyLap) |
 | [L · AU-Ray](AURAY.md) | Appleton–Hartree and Booker Hamiltonians with Cash–Karp integration | Projects both modes into the section | Evolves position and wave vector freely | Yes | `survey`, `map`, `connect`, `fit` | Keeps the stronger reflected mode at each ground bounce | [Hirvonen et al. (2025)](REFERENCES.md#l--au-ray) |
 | [M · IONORT](IONORT.md) | RK4 startup and Adams predictor–corrector in group range | Projects the ray equations into the section | Follows the full cold-plasma Hamiltonian | Yes | `survey`, `map`, `connect`, `fit` | Independent implementation of the propagation core | [Pietrella et al. (2023)](REFERENCES.md#m--ionort) |
 | [N · IonoTrace](IONOTRACE.md) | OT 75-76 equations with complex magnetoionic dispersion | Projects the complex-index ray equations into the section | Includes changes in field direction across the ray path | Yes | `survey`, `map`, `connect`, `fit` | Collisional attenuation needs a collision profile | [Jones & Stephenson (1975)](REFERENCES.md#n--ionotrace) |

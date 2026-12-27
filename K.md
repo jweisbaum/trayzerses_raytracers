@@ -2,6 +2,8 @@
 
 [Method K](src/pharlap_like.rs) adapts the ray equations from the original dashboard’s Rust port of PHaRLAP 4.7.4. The standalone library needs no app, MATLAB, C code, external propagation library or live data service. Choose `Method::K` on the same `Engine` used by A through J.
 
+For a Python interface to PHaRLAP, see [HamSCI’s PyLAP](https://github.com/HamSCI/PyLap) and the [workshop poster by Diehl et al. (2023)](REFERENCES.md#k--pharlap-like).
+
 | Geometry | Equations | Uses |
 |---|---|---|
 | `Section` · 2D | Scalar Coleman equations, one great-circle plane | Inspect bounces at a selected bearing or home to a receiver |

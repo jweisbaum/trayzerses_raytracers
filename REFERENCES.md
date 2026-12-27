@@ -94,6 +94,7 @@ The [CPU solver](src/numerical.rs) advances two launch-direction derivatives alo
 - Cervera & Harris (2014). [Modeling ionospheric disturbance features in quasi-vertically incident ionograms using 3-D magnetoionic ray tracing and atmospheric gravity waves](https://doi.org/10.1002/2013JA019247).
 - Coleman (1998). [A ray tracing formulation and its application to some problems in over-the-horizon radar](https://doi.org/10.1029/98RS01523). See equations 10–12 for the 2D solver.
 - Bogacki & Shampine (1996). [An efficient Runge-Kutta (4,5) pair](https://doi.org/10.1016/0898-1221(96)00141-1). K uses the embedded 5(4) pair.
+- Diehl et al. (2023). [PyLap: An open source Python interface to the PHaRLAP ionospheric raytracing toolkit](https://www.hamsci.org/publications/2023/pylap-an-open-source-python-interface-to-the-pharlap-ionospheric-raytracing). HamSCI Workshop. [PyLAP source code](https://github.com/HamSCI/PyLap).
 
 ## L · AU-Ray
 
