@@ -1,6 +1,6 @@
 # Raytracing references
 
-The letters follow the [method guide](README.md#choose-a-method). Each work has one full entry, with short citations wherever other methods share it.
+The letters follow the [method comparison](README.md#method-comparison). Each work has one full entry, with short citations wherever other methods share it.
 
 For A–J, the connections to the literature are inferred from the algorithms. H is the exception and cites Popov directly. For K–P, the method notes identify the source software or papers.
 

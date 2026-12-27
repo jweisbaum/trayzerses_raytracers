@@ -2,7 +2,7 @@
 
 # Trayzerses' Raytracers
 
-`trayzerses_raytracers` is the cross-platform Rust library Trayzers uses for HF ionospheric raytracing. It models terrestrial skywave paths, builds signal maps and ranks amateur radio reception candidates. The sixteen methods A–P share one interface for stations, launch angles, frequencies, ground, terrain and receiver searches. It runs offline on the CPU with Rayon and takes an immutable atmosphere from the caller. GPU support is optional. The demo supplies its own synthetic atmosphere. `trayzerses_raytracers` is not in general intended for use outside of Trayzers. Developers or researchers wishing to build and test their own raytracers that integrate with Trayzers should instead use [pytrayzers](https://github.com/jweisbaum/pytrayzers)`. 
+`trayzerses_raytracers` is the cross-platform Rust library Trayzers uses for HF ionospheric raytracing. It models terrestrial skywave paths, builds signal maps and ranks amateur radio reception candidates. The sixteen methods A–P share one interface for stations, launch angles, frequencies, ground, terrain and receiver searches. It runs offline on the CPU with Rayon and takes an immutable atmosphere from the caller. GPU support is optional. The demo supplies its own synthetic atmosphere. `trayzerses_raytracers` is not in general intended for use outside of Trayzers. Developers or researchers wishing to build and test their own raytracers that integrate with Trayzers should instead use [pytrayzers](https://github.com/jweisbaum/pytrayzers).
 
 [Example SNR map](demo/snr.svg) · [Section plot](demo/section.svg) · [Map data](demo/coverage.csv) · [Ray coordinates](demo/section.csv) · [Acceleration guide and measurements](ACCELERATION.md) · [Earlier CPU timings](BENCHMARKS.md)
 
@@ -127,7 +127,7 @@ The host can evaluate its existing models once with `Volume::prepare`, import a 
 | NEDM | Use profiles or available `hmF2`, `NmE` and `foE` constraints. The E peak uses the app's 110 km convention. |
 | SMI | Accept versioned profiles or active `fof2_user` and `hmf2_user` anchors over a supplied background. A saved selector alone provides no plasma. |
 | GloTEC and ionosondes | Apply peak or layer constraints. TEC is retained as a column residual in TECU. It cannot specify a unique altitude profile. |
-| Magnetic and space weather data | `field` and `perturbation` accept local north/east/down vectors in nT or gauss. See [Choose a method](#choose-a-method) for which solvers use the vector in propagation. `context` retains scalar indices such as Dst for provenance. |
+| Magnetic and space weather data | `field` and `perturbation` accept local north/east/down vectors in nT or gauss. See [Method Comparison](#method-comparison) for which solvers use the vector in propagation. `context` retains scalar indices such as Dst for provenance. |
 
 The shared bindings take host outputs. This package does not run IRI, SAMI3 or SMI, parse every app configuration or fetch a feed. `Anchors::bind` recognizes a subset of the app's output keys and returns `false` for unbound or unavailable values. For `nmf2` and `nme`, app display units are 10¹¹ m⁻³ and GloTEC input is raw m⁻³. For already converted densities set `Peak.nm` directly. Preserve provider identities in `Volume::prepare` when combining sources.
 
