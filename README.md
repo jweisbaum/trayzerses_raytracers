@@ -42,26 +42,30 @@ A–E, G–I and K–P support plotted and compact device surveys in all three g
 
 Start with C for general maps. Use D for magnetic splitting and E to check focusing. For a difficult link, compare the ordinary launch search with F. Use J for a local skip edge once a high and low pair exists.
 
-| Method | What it computes | Main entry point | Limits |
-|---|---|---|---|
-| A | Segmented quasi-parabolic arcs with displaced local shells | `survey`, `map` | Local density fit can lose small features |
-| B | Piecewise affine electron density and analytic motion inside each simplex | `survey`, `map` | Mesh resolution matters for thin layers |
-| C | Scalar Hamiltonian, adaptive Dormand–Prince 5(4) and continuous event location | `survey`, `map` | Omits magnetoionic splitting |
-| D | Direction-dependent cold Appleton–Hartree dispersion with ordinary and extraordinary rays | `survey`, `map` | Constrained motion in a section, unresolved multiple roots stop |
-| E | Scalar trajectories plus derivatives with respect to launch direction, reflected across hops | `survey`, `map` | Geometrical spreading fails at a caustic |
-| F | Direct variational stationary paths with a damped block Newton solve and independent forward verification | `connect`, `fit` | Needs an endpoint, finite initial guesses |
-| G | Spherical Snell quadrature and reuse of matching radial orbits | `survey`, `map` | In a non-stratified Volume, hybrid G uses C and marks the substitution |
-| H | Adiabatic averaged propagation with transverse bending | `survey`, `map` | Smoothly varying layers, check sharp changes with C |
-| I | Magnetoionic trajectories with polarized Fresnel reflection and O→O, O→X, X→O and X→X histories | `survey`, `map` | Approximate polarization and finite branch budget |
-| J | Uniform Airy diffraction for an isolated pair, with spatial and passband averaging | `diffraction` | Local scalar fold, needs two verified rays, excludes cusps |
-| [K](K.md) | PHaRLAP-like tracing with Coleman sections, Haselgrove 3D rays and Bogacki–Shampine 5(4) integration | `survey`, `map`, `connect`, `fit` | Spherical Earth, scalar sections, independent O and X modes in 3D |
-| [L · AU-Ray](AURAY.md) | Appleton–Hartree and Booker Hamiltonians with Cash–Karp integration | `survey`, `map`, `connect`, `fit` | Keeps the stronger reflected mode at each ground bounce |
-| [M · IONORT](IONORT.md) | RK4 startup and Adams predictor–corrector in group range | `survey`, `map`, `connect`, `fit` | Independent implementation of the propagation core |
-| [N · IonoTrace](IONOTRACE.md) | OT 75-76 equations with complex magnetoionic dispersion | `survey`, `map`, `connect`, `fit` | Collisional attenuation needs a collision profile |
-| [O · AutoNVIS](AUTONVIS.md) | Evolving field angle, index gradient and RK4 | `survey`, `map`, `connect`, `fit` | Corrected physical conventions and approximate group delay |
-| [P · PyRayHF](PYRAYHF.md) | Spherical phase-index gradient and analytic group index with RK45 | `survey`, `map`, `connect`, `fit` | Field angle relative to vertical, spatial tracing extends the original 2D solver |
+The 2D notes apply to `Geometry::Section` (one vertical great-circle plane) and `Sweep` (independent sections at multiple bearings, or 2.5D). The 3D notes apply to `Geometry::Volume`, which allows out-of-plane bending in Earth-centered coordinates.
 
-`Geometry::Section` traces one vertical great-circle plane. `Sweep` loops over independent bearings and elevations (2.5D). `Volume` allows off-plane bending in Earth-centered coordinates. G uses its Snell solver for stratified volumes. For other volumes, every G leg uses C and carries `substituted = true`. F and J operate at specified targets in these geometries. A sweep of these two methods requires a list of targets. The fourteen forward methods also expose `connect` and `fit`. J exposes its supporting geometrical connections through `connect`.
+The magnetic field column shows whether a nonzero field affects ray propagation through the ordinary (O) and extraordinary (X) modes. Each citation links to the method’s full set of [references](REFERENCES.md).
+
+| Method | What it computes | 2D notes | 3D notes | Includes Magnetic Field | Main entry point | Limits | References |
+|---|---|---|---|---|---|---|---|
+| A | Segmented quasi-parabolic arcs with displaced local shells | Fits shells to vertical and along-track gradients | Cross-track gradients also tilt the shells | No | `survey`, `map` | Local density fit can lose small features | [Norman & Cannon (1997, 1999)](REFERENCES.md#a--segmented-quasi-parabolic-shells) |
+| B | Piecewise affine electron density and analytic motion inside each simplex | Traces through triangles | Traces through tetrahedra | No | `survey`, `map` | Mesh resolution matters for thin layers | [Kaiser (2000)](REFERENCES.md#b--affine-density-on-simplices) |
+| C | Scalar Hamiltonian, adaptive Dormand–Prince 5(4) and continuous event location | Projects the density gradient into the section | Uses the full density gradient | No | `survey`, `map` | Omits magnetoionic splitting | [Dormand & Prince (1980)](REFERENCES.md#c--scalar-hamiltonian) |
+| D | Direction-dependent cold Appleton–Hartree dispersion with ordinary and extraordinary rays | Constrains both modes to the section | O and X can bend out of plane independently | Yes | `survey`, `map` | Unresolved multiple roots stop the trace | [Haselgrove & Haselgrove (1960)](REFERENCES.md#d--magnetoionic-hamiltonian) |
+| E | Scalar trajectories plus derivatives with respect to launch direction, reflected across hops | Accounts for how the section rotates with bearing | Tracks spreading in two transverse directions | No | `survey`, `map` | Geometrical spreading fails at a caustic | [Nickisch (1988)](REFERENCES.md#e--dynamic-ray-tubes) |
+| F | Direct variational stationary paths with a damped block Newton solve and independent forward verification | Adjusts each free knot along one in-plane axis | Adjusts each free knot along two axes, allowing lateral paths | No | `connect`, `fit` | Needs an endpoint, finite initial guesses | [Coleman (2011)](REFERENCES.md#f--variational-point-to-point-tracing) |
+| G | Spherical Snell quadrature and reuse of matching radial orbits | Checks launch, midpoint and end profiles in varying layers | Uses Snell in stratified volumes and C otherwise | No | `survey`, `map` | Substituted legs carry `substituted = true` | [Kelso (1968)](REFERENCES.md#g--spherical-snell-quadrature) |
+| H | Adiabatic averaged propagation with transverse bending | Conserves radial action along the section | Adds sideways bending at each orbital phase | No | `survey`, `map` | Smoothly varying layers, check sharp changes with C | [Popov (2020)](REFERENCES.md#h--adiabatic-averaged-propagation) |
+| I | Magnetoionic trajectories with polarized Fresnel reflection and O→O, O→X, X→O and X→X histories | Keeps reflected branches in the section | Each reflected branch can follow a different bearing | Yes | `survey`, `map` | Approximate polarization and finite branch budget | [Fontell (2018, §4.7)](REFERENCES.md#i--polarized-branching-at-ground-reflections) |
+| J | Uniform Airy diffraction for an isolated pair, with spatial and passband averaging | Pairs rays adjacent in launch elevation | Pairs nearest launch directions and checks for a fold | No | `diffraction` | Local scalar fold, needs two verified rays, excludes cusps | [Ludwig (1966)](REFERENCES.md#j--uniform-airy-diffraction-at-a-fold) |
+| [K](K.md) | PHaRLAP-like tracing with Bogacki–Shampine 5(4) integration | Scalar Coleman equations | Haselgrove equations for separate O and X rays | 3D only | `survey`, `map`, `connect`, `fit` | Spherical Earth, no mode conversion | [Cervera & Harris (2014)](REFERENCES.md#k--pharlap-like) |
+| [L · AU-Ray](AURAY.md) | Appleton–Hartree and Booker Hamiltonians with Cash–Karp integration | Projects both modes into the section | Evolves position and wave vector freely | Yes | `survey`, `map`, `connect`, `fit` | Keeps the stronger reflected mode at each ground bounce | [Hirvonen et al. (2025)](REFERENCES.md#l--au-ray) |
+| [M · IONORT](IONORT.md) | RK4 startup and Adams predictor–corrector in group range | Projects the ray equations into the section | Follows the full cold-plasma Hamiltonian | Yes | `survey`, `map`, `connect`, `fit` | Independent implementation of the propagation core | [Pietrella et al. (2023)](REFERENCES.md#m--ionort) |
+| [N · IonoTrace](IONOTRACE.md) | OT 75-76 equations with complex magnetoionic dispersion | Projects the complex-index ray equations into the section | Includes changes in field direction across the ray path | Yes | `survey`, `map`, `connect`, `fit` | Collisional attenuation needs a collision profile | [Jones & Stephenson (1975)](REFERENCES.md#n--ionotrace) |
+| [O · AutoNVIS](AUTONVIS.md) | Evolving field angle, index gradient and RK4 | Restricts the index gradient to the section | Allows out-of-plane refraction | Yes, angle to wave normal | `survey`, `map`, `connect`, `fit` | Corrected physical conventions and approximate group delay | [n4hy/AutoNVIS](REFERENCES.md#o--autonvis) |
+| [P · PyRayHF](PYRAYHF.md) | Spherical phase-index gradient and analytic group index with RK45 | Projects the spherical index gradient into the section | Extends the solver with the transverse gradient | Yes, angle to local vertical | `survey`, `map`, `connect`, `fit` | Scalar index per mode, no ray walk-off | [Forsythe et al. (2026)](REFERENCES.md#p--pyrayhf) |
+
+F and J operate at specified targets in all three geometries. A sweep of these two methods requires a list of targets. The fourteen forward methods also expose `connect` and `fit`. J exposes its supporting geometrical connections through `connect`.
 
 ## Choosing great-circle and displaced paths
 
@@ -139,7 +143,7 @@ The host can evaluate its existing models once with `Volume::prepare`, import a 
 | NEDM | Use profiles or available `hmF2`, `NmE` and `foE` constraints. The E peak uses the app's 110 km convention. |
 | SMI | Accept versioned profiles or active `fof2_user` and `hmf2_user` anchors over a supplied background. A saved selector alone provides no plasma. |
 | GloTEC and ionosondes | Apply peak or layer constraints. TEC is retained as a column residual in TECU. It cannot specify a unique altitude profile. |
-| Magnetic and space weather data | `field` and `perturbation` accept local north/east/down vectors in nT or gauss. D and I use the vector in propagation. `context` retains scalar indices such as Dst for provenance. |
+| Magnetic and space weather data | `field` and `perturbation` accept local north/east/down vectors in nT or gauss. See [Choose a method](#choose-a-method) for which solvers use the vector in propagation. `context` retains scalar indices such as Dst for provenance. |
 
 The shared bindings take host outputs. This package does not run IRI, SAMI3 or SMI, parse every app configuration or fetch a feed. `Anchors::bind` recognizes a subset of the app's output keys and returns `false` for unbound or unavailable values. For `nmf2` and `nme`, app display units are 10¹¹ m⁻³ and GloTEC input is raw m⁻³. For already converted densities set `Peak.nm` directly. Preserve provider identities in `Volume::prepare` when combining sources.
 
